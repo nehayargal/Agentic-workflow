@@ -1,180 +1,135 @@
-# Agentic Workflow for GitHub Repository Analysis
+# Agentic Workflow — Multi-Agent Email Campaign Orchestration
 
-A collaborative AI-oriented automation workflow designed to analyze GitHub repositories using an ensemble of specialized agents.
+A structured agent-based workflow built with CrewAI to generate, validate, and execute bulk email campaigns through coordinated task delegation.
 
-This project demonstrates how coordinated tools and agents can extract structured repository insights, generate navigable documentation, and summarize project components using programmatic GitHub interactions.
-
----
-
-## 🧩 What the Project Does
-
-The Agentic Workflow brings together a set of modular agents to:
-
-- Discover and list repository files
-- Summarize structural elements in a Markdown file tree
-- Retrieve open issues and pull requests
-- Summarize branch information
-- Combine outputs into cohesive summaries
-
-Agents are backed by custom tools that interface with the GitHub MCP server to retrieve repository content without manual browsing.
+This project explores how distinct AI agents can collaborate in a controlled pipeline where content creation, review, and execution are intentionally separated.
 
 ---
 
-## 🧠 Core Components
+## Concept
 
-### 🔹 Agents
+The workflow models a three-stage process:
 
-Each agent is configured to perform a specific role:
+1. Campaign creation
+2. Content supervision and validation
+3. Tool-driven execution
 
-- **Repository Structure Auditor**  
-  Lists directories and files in a repository and generates a Markdown file tree.
-
-- **GitHub Issue Analyst**  
-  Lists and summarizes open issues.
-
-- **Pull Request Lister**  
-  Retrieves the most recent pull requests.
-
-- **Branch Reporter**  
-  Summarizes branches and their status.
-
-Agents are constructed using a uniform pattern that emphasizes reusability and clarity.
+Instead of relying on a single agent to complete all steps, the system distributes responsibilities across specialized roles to maintain clarity, review checkpoints, and deterministic execution of actions.
 
 ---
 
-## 🛠 Architecture Overview
+## Architecture Overview
 
-User Input (GitHub URL)
-↓
-Django UI Form
-↓
-CrewAI Execution
-↓
-Tool calls to MCP GitHub Server
-↓
-Structured JSON + Markdown Outputs
-↓
-Rendered HTML + Downloadable Reports
+CampaignCreator → Supervisor → EmailSender (Tool Execution)
+↓ ↓ ↓
+Draft Content Reviewed Content Bulk Dispatch via CSV
 
 
-This workflow separates concerns between:
+Each stage operates independently, while passing structured output forward through task context.
 
-- Data acquisition (tools)
-- Task orchestration (agents)
-- Human interaction (Django UI)
+The final stage explicitly invokes a tool (`send_bulk_email_tool`) rather than generating simulated confirmation, reinforcing controlled automation over generative output.
 
 ---
 
-## 📁 Project Structure
+## Repository Structure
 
 Agentic-workflow/
-├── mcp_integration/
-│ ├── mcp_manager/
-│ │ ├── agents/
-│ │ ├── tools/
-│ │ ├── tasks/
-│ │ ├── templates/
-│ │ └── views.py
-│ ├── generated_docs/
-│ └── settings.py
-├── manage.py
+├── agent.py # Agent role definitions
+├── crew.py # Crew configuration and orchestration
+├── tasks.py # Task definitions and execution flow
+├── tools.py # Tool implementations (bulk email sender)
+├── contacts.csv # Recipient dataset
+├── requirements.txt
 └── README.md
 
 
 ---
 
-## 🛠 Tools Used
+## Workflow Components
 
-- **Python 3.11**
-- **Django**
-- **CrewAI**
-- **GitHub MCP Server**
-- **Markdown & HTML Renderer**
-- **GitHub Personal Access Token (PAT)**
-- **Environment variable configuration**
+### Campaign Creator
+
+Generates a campaign strategy based on:
+
+- Occasion
+- Product
+- Discount value
+- Audience considerations
+
+Produces structured messaging including outline and positioning elements.
 
 ---
 
-## ⚙️ Setup Instructions
+### Supervisor
 
-### 1. Clone the repository
+Reviews and refines generated content:
+
+- Evaluates clarity and relevance
+- Adjusts tone if necessary
+- Approves the final email body
+
+Acts as a control layer between generation and execution.
+
+---
+
+### Email Sender
+
+Executes the approved content by:
+
+- Calling `send_bulk_email_tool`
+- Using `contacts.csv` as recipient source
+- Returning a confirmation log of execution
+
+Tool execution is mandatory — the system does not rely on generated confirmation text.
+
+---
+
+## Design Considerations
+
+- Separation of generation and execution
+- Explicit tool invocation over simulated output
+- Context-aware task chaining
+- Modular agent responsibilities
+- Expandable task structure
+
+The workflow prioritizes structured delegation rather than monolithic prompts.
+
+---
+
+## Current Repository State
+
+- Single `master` branch
+- No open issues
+- No open pull requests
+
+Development is centralized and iterative.
+
+---
+
+## Setup
+
+### Install Dependencies
 
 ```bash
-git clone https://github.com/nehayargal/Agentic-workflow
-cd Agentic-workflow
-2. Create a Python environment
-python3 -m venv venv
-source venv/bin/activate
-3. Install dependencies
 pip install -r requirements.txt
-4. Configure credentials
-Create a .env file:
+Configure Contacts
+Ensure contacts.csv contains the appropriate recipient fields required by send_bulk_email_tool.
 
-touch .env
-Add:
+Run
+Execute the Crew orchestration entrypoint:
 
-OPENAI_API_KEY=your_openai_key
-GITHUB_PERSONAL_ACCESS_TOKEN=your_github_pat
-And ensure .env is excluded from version control.
+python crew.py
+(Or the script responsible for initializing the Crew.)
 
-5. Start the server
-python manage.py runserver
-Visit:
+Potential Extensions
+Campaign personalization variables per recipient
 
-http://localhost:8000
-🧠 How It Works
-Users enter a GitHub repository URL
+Retry logic and delivery validation
 
-The Django UI captures input
+Rate limiting strategies
 
-Agents trigger tools to collect:
+Logging and campaign metrics
 
-File structures
+Template abstraction layer
 
-Issues
-
-Pull requests
-
-Branch summaries
-
-Output is compiled into Markdown and optionally converted to HTML for presentation
-
-Results can be downloaded from the UI
-
-🚀 Practical Use Cases
-Quickly exploring complex GitHub repositories
-
-Aggregating documentation structure
-
-Summarizing active development signals
-
-Generating navigable file listings without manual inspection
-
-Building a foundation for automated code review or onboarding workflows
-
-⚙️ Design Principles
-Modularity — Clear boundaries between tools and agents
-
-Extensibility — Agents can be extended with additional capabilities
-
-Separation of Concerns — UI, orchestration, and data retrieval remain decoupled
-
-Security — Credentials managed via environment variables only
-
-🔐 Security Considerations
-Secrets (API keys, tokens) must be provided via environment variables
-
-.env is excluded from the repository
-
-No credentials should exist in commit history
-
-📈 Future Enhancements
-Add model-based summarization of code content
-
-Include support for downloading structured documentation outputs
-
-Implement caching layer for repeated agent calls
-
-Add user authentication and personalized workflows
-
-Integrate CI/CD for automated analysis pipelines# Crew-AI-Crash-course
+Segmented campaign routing
